@@ -81,4 +81,4 @@ and X68000 versions, played by an emulation of the Yamaha YM2151 and sampled int
 - The Saturn program is built with [libyaul](https://github.com/yaul-org/libyaul).
 - The patcher's own code is under the MIT licence (`LICENSE`).
 
-*Strider* is © Capcom. This is a fan project, not affiliated with or endorsed by Capcom or Sega.
+*Strider* is © Capcom and Moto Kikaku. This is a fan project, not affiliated with or endorsed by Capcom, Moto Kikaku or Sega.
