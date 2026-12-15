@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strider Hiryu for Sega Saturn: patcher (v1.0)</title>
+<style>
+  :root { --bg:#101218; --panel:#181b24; --line:#2a2f3d; --ink:#e8eaf0; --muted:#9aa1b2; --accent:#ffb02e; --ok:#5fd38a; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 30px; line-height:1.2; margin: 0 0 6px; letter-spacing: .2px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin: 32px 0 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .step { display:flex; gap:14px; align-items:flex-start; padding: 14px 0; border-top: 1px solid var(--line); }
+  .step:first-child { border-top: 0; padding-top: 2px; }
+  .num { flex: 0 0 28px; height: 28px; border-radius: 50%; background: #262b38; color: var(--accent); font-weight: 700; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .step .body { flex:1; min-width:0; }
+  .step .title { font-weight: 600; }
+  .hint { color: var(--muted); font-size: 14px; }
+  code { font: 13px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; background:#222634; padding: 1px 5px; border-radius: 4px; }
+  button, .filebtn { font: inherit; font-weight: 600; border: 1px solid var(--line); background: #232838; color: var(--ink); padding: 8px 14px; border-radius: 8px; cursor: pointer; margin-top: 8px; display:inline-block; }
+  button:hover, .filebtn:hover { border-color: #3d4458; }
+  button.primary { background: var(--accent); color: #1a1405; border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=file] { display:none; }
+  .status { margin-top: 8px; font-size: 14px; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+  .bar { height: 8px; background:#232838; border-radius: 4px; overflow: hidden; margin-top: 14px; }
+  .bar div { height:100%; width:0; background: var(--accent); transition: width .2s; }
+  #phase { margin-top: 8px; font-size: 14px; color: var(--muted); }
+  #log { margin: 12px 0 0; padding: 10px 12px; background:#0c0e13; border-radius: 8px; font: 13px/1.5 ui-monospace, Consolas, monospace; color:#c6cad6; max-height: 220px; overflow:auto; white-space: pre-wrap; display:none; }
+  ul { margin: 6px 0 0; padding-left: 20px; } li { margin: 3px 0; }
+  .note { font-size: 14px; color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Strider Hiryu <span>for Sega Saturn</span></h1>
+  <p class="sub">Patcher for version 1.0. It builds the Saturn disc from your own PlayStation disc image, right here in your browser: nothing is uploaded anywhere.</p>
+
+  <div class="card">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <div class="title">Your PlayStation disc image</div>
+        <div class="hint">The disc with the first game of <b>Strider 2 (USA)</b>: <b>Strider (USA)</b> (SLUS-01142), one file, <code>Strider (USA).bin</code>, 74,109,168 bytes, CRC-32 <code>DC6B772B</code>.</div>
+        <label class="filebtn" for="bin">Choose the .bin file</label><input type="file" id="bin" accept=".bin">
+        <div class="status" id="binStatus"></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">+</div>
+      <div class="body">
+        <div class="title">Optional: the arcade board's sound and the X68000 game</div>
+        <div class="hint">The arcade board's three sound ROMs (<code>sth_09.12a</code>, the second revision's sound program, <code>18.11c</code> and <code>19.12c</code>) and/or the three disk images (<code>.dim</code>) of <b>Strider Hiryuu</b> for the Sharp X68000. Choose the files themselves or the ZIP that holds them; they are told apart by their contents.</div>
+        <label class="filebtn" for="extra">Choose files</label><input type="file" id="extra" multiple>
+        <div class="status" id="extraStatus"></div>
+      </div>
+    </div>
+    <div class="step" id="patchStep" style="display:none">
+      <div class="num">!</div>
+      <div class="body">
+        <div class="title">The patch file</div>
+        <div class="hint">The page could not load <code>strider-hiryu-saturn-v1.0.patch</code> by itself (this happens when the page is opened from a folder on your computer). Please choose it: it is next to this page.</div>
+        <label class="filebtn" for="patch">Choose the .patch file</label><input type="file" id="patch" accept=".patch">
+        <div class="status" id="patchStatus"></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <div class="title">Where to save the Saturn disc</div>
+        <div id="outFS" class="hint" style="display:none">Choose a folder: the patcher makes a folder "Strider (v1.0)" in it, with the disc's files (100 to 150 MB).
+          <br><button id="dirBtn">Choose a folder</button><div class="status" id="dirStatus"></div></div>
+        <div id="outDL" class="hint" style="display:none">Your browser will download one file, <code>Strider (v1.0).zip</code> (100 to 150 MB, not compressed): extract it to get the disc's folder.
+          Chrome or Edge can write the folder straight onto your disk instead.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <div class="title">Build the disc</div>
+        <div class="hint">Half a minute with the PlayStation disc alone, a minute or two with the music of the arcade board or the X68000. Every file is checked when it is done.</div>
+        <button class="primary" id="go" disabled>Build</button>
+        <div class="bar"><div id="barFill"></div></div>
+        <div id="phase"></div>
+        <div id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>What you get</h2>
+  <div class="card">
+    <code>Strider (v1.0).cue</code> and <code>Strider (v1.0) (Track 01).bin</code> onwards, laid out as Redump does:
+    the data track and the audio tracks (the game's voices and, with the extra files, the cinematics' music), ready to burn as a CD or to use with an optical drive emulator or an emulator.
+    <ul>
+      <li><b>PlayStation disc alone:</b> the game as it is on the PlayStation.</li>
+      <li><b>With the arcade board's sound ROMs:</b> the levels' music played from the arcade's own data, and the two cinematics whose voices the PlayStation version cuts short put right.</li>
+      <li><b>With the X68000 game:</b> all the music is the X68000 version's (levels, cinematics, ending, ranking).</li>
+      <li><b>With both:</b> the X68000's music, with the arcade's voices in those two cinematics.</li>
+    </ul>
+    The "Sound Remix" music of the PlayStation version is always the PlayStation's own.
+  </div>
+
+  <h2>To play it</h2>
+  <div class="card">
+    <ul>
+      <li>A Sega Saturn with the <b>4 MB RAM cartridge</b> (Sega's official one, or a compatible one). Without it the game tells you so.</li>
+      <li>Controls: <b>B</b> attack, <b>C</b> jump, <b>A</b> slide, <b>Y</b> rapid fire. <b>Start + A + B + C</b> goes back to the title.</li>
+      <li>The game saves its options and scores in the console's own memory.</li>
+    </ul>
+  </div>
+
+  <p class="note" style="margin-top:28px"><a href="https://github.com/wesker-the-ai/strider-hiryu-saturn">Project page on GitHub</a>. An unofficial fan project, not affiliated with or endorsed by Capcom or Sega. The patch contains only the port's own program and data; the game's graphics, sound and music come from your own disc and, if you add them, from your own arcade ROMs and X68000 disks.</p>
+</main>
+
+<script>
+(function () {
+  const PATCH = 'strider-hiryu-saturn-v1.0.patch';
+  const $ = (id) => document.getElementById(id);
+  let patch = null, binFile = null, dir = null, busy = false, extraFiles = [];
+  const hasFS = typeof window.showDirectoryPicker === 'function';
+  $(hasFS ? 'outFS' : 'outDL').style.display = '';
+  function setStatus(el, text, cls) { el.textContent = text; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  function ready() { $('go').disabled = busy || !patch || !binFile || (hasFS && !dir); }
+
+  fetch(PATCH).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => { patch = new Uint8Array(b); ready(); })
+    .catch(() => { $('patchStep').style.display = ''; });
+  $('patch').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    patch = new Uint8Array(await f.arrayBuffer());
+    try { CCPatchHead(patch); setStatus($('patchStatus'), f.name, 'ok'); } catch (err) { patch = null; setStatus($('patchStatus'), err.message, 'bad'); }
+    ready();
+  });
+  function CCPatchHead(u8) { const m = 'STSATPATCH1\n'; for (let i = 0; i < m.length; i++) if (u8[i] !== m.charCodeAt(i)) throw new Error('This is not the patch file.'); }
+
+  $('bin').addEventListener('change', (e) => {
+    const f = e.target.files[0]; binFile = null;
+    if (f) {
+      if (f.size === 74109168) { binFile = f; setStatus($('binStatus'), f.name + ': the right size. Its contents are checked when you build.', 'ok'); }
+      else setStatus($('binStatus'), f.name + ' is ' + f.size.toLocaleString('en-US') + ' bytes, not 74,109,168. The patcher needs the disc as a single .bin file.', 'bad');
+    }
+    ready();
+  });
+  $('extra').addEventListener('change', (e) => { extraFiles = Array.from(e.target.files); setStatus($('extraStatus'), extraFiles.length ? extraFiles.map((f) => f.name).join(', ') + ': checked when you build.' : '', 'ok'); });
+  if (hasFS) $('dirBtn').addEventListener('click', async () => {
+    try { dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'stsat' }); setStatus($('dirStatus'), 'Folder: ' + dir.name, 'ok'); }
+    catch (e) { if (e && e.name !== 'AbortError') setStatus($('dirStatus'), e.message, 'bad'); }
+    ready();
+  });
+
+  /* where the files go: a folder "Captain Commando (v1.0)" inside the chosen one (File System Access), or one ZIP download
+     with that folder in it (stored, no compression: the sizes and CRC-32s are known before the data, from the patch) */
+  const FOLDER = 'Strider (v1.0)';
+  function makeSink() {
+    let cur = null, sub = null;
+    const zip = { blobs: [], cd: [], off: 0, n: 0, parts: null, entry: null };
+    const now = new Date(), dtime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1),
+          ddate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    function hdr(sig, fields) {   // fields: [bytes, value] little-endian
+      const len = fields.reduce((t, f) => t + f[0], 4), b = new Uint8Array(len), v = new DataView(b.buffer); v.setUint32(0, sig, true); let o = 4;
+      for (const [n, x] of fields) { if (n === 2) v.setUint16(o, x, true); else v.setUint32(o, x >>> 0, true); o += n; }
+      return b;
+    }
+    function zipAdd(name, size, crc, attr) {
+      const nb = new TextEncoder().encode(FOLDER + '/' + name);
+      const lh = hdr(0x04034b50, [[2, 20], [2, 0], [2, 0], [2, dtime], [2, ddate], [4, crc], [4, size], [4, size], [2, nb.length], [2, 0]]);
+      zip.cd.push(hdr(0x02014b50, [[2, 20], [2, 20], [2, 0], [2, 0], [2, dtime], [2, ddate], [4, crc], [4, size], [4, size], [2, nb.length], [2, 0], [2, 0], [2, 0], [2, 0], [4, attr], [4, zip.off]]), nb);
+      zip.off += lh.length + nb.length + size; zip.n++;
+      return [lh, nb];
+    }
+    return {
+      open: async (n, size, crc) => {
+        if (dir) {
+          if (!sub) sub = await dir.getDirectoryHandle(FOLDER, { create: true });
+          cur = await (await sub.getFileHandle(n, { create: true })).createWritable(); return;
+        }
+        if (!zip.n) zip.blobs.push(new Blob(zipAdd('', 0, 0, 0x10)));   // the folder itself
+        zip.parts = zipAdd(n, size, parseInt(crc, 16), 0x20); zip.entry = { name: n, size, got: 0 };
+      },
+      write: async (u8) => { if (cur) await cur.write(u8); else { zip.parts.push(u8); zip.entry.got += u8.length; } },
+      close: async () => {
+        if (cur) { await cur.close(); cur = null; return; }
+        if (zip.entry.got !== zip.entry.size) throw new Error(zip.entry.name + ': wrong size');
+        zip.blobs.push(new Blob(zip.parts)); zip.parts = null;   // each file becomes a Blob as it is done (the browser can keep it on disk)
+      },
+      finish: async () => {
+        if (dir) return;
+        let cdl = 0; for (const c of zip.cd) cdl += c.length;
+        const end = hdr(0x06054b50, [[2, 0], [2, 0], [2, zip.n], [2, zip.n], [4, cdl], [4, zip.off], [2, 0]]);
+        const url = URL.createObjectURL(new Blob(zip.blobs.concat(zip.cd, [end]), { type: 'application/zip' })); zip.blobs = [];
+        const a = document.createElement('a'); a.href = url; a.download = FOLDER + '.zip'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 600000);
+      }
+    };
+  }
+  function log(t) { const l = $('log'); l.style.display = 'block'; l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; }
+  function progress(f, t) { $('barFill').style.width = (100 * f).toFixed(1) + '%'; if (t) $('phase').textContent = t; }
+  function finish(ok, text) {
+    busy = false; ready();
+    $('phase').innerHTML = ''; const s = document.createElement('span'); s.className = 'status ' + (ok ? 'ok' : 'bad'); s.textContent = text; $('phase').appendChild(s);
+  }
+
+  $('go').addEventListener('click', () => {
+    busy = true; ready(); $('log').textContent = ''; progress(0, 'Starting');
+    const sink = makeSink();
+    const done = async (files) => {
+      try { await sink.finish(); } catch (e) { finish(false, 'Error: ' + e.message); return; }
+      finish(true, dir ? 'Done: the disc is in the folder "' + FOLDER + '" inside ' + dir.name + '. Use "Strider (v1.0).cue".'
+                       : 'Done: your browser is saving "' + FOLDER + '.zip". Extract it, then use "Captain Commando (v1.0).cue".');
+    };
+    let w = null;
+    try { w = new Worker('worker.js'); } catch (e) { w = null; }
+    if (w) {
+      let started = false;
+      w.onerror = (e) => { if (!started) { e.preventDefault(); w.terminate(); runHere(); } else finish(false, 'Error: ' + (e.message || 'the worker stopped')); };
+      w.onmessage = async (ev) => {
+        const m = ev.data; started = true;
+        try {
+        if (m.type === 'log') log(m.text);
+        else if (m.type === 'progress') progress(m.f, m.text);
+        else if (m.type === 'open') { await sink.open(m.name, m.size, m.crc); w.postMessage({ type: 'ack' }); }
+        else if (m.type === 'write') { await sink.write(m.data); w.postMessage({ type: 'ack' }); }
+        else if (m.type === 'close') { await sink.close(); w.postMessage({ type: 'ack' }); }
+        else if (m.type === 'done') { w.terminate(); done(m.files); }
+        else if (m.type === 'error') { w.terminate(); finish(false, 'Error: ' + m.text); }
+        } catch (e) { w.terminate(); finish(false, 'Error: could not write ' + (m.type === 'open' ? m.name : 'the file') + ': ' + (e && e.message ? e.message : e) + ' (is there enough free space?)'); }
+      };
+      w.postMessage({ type: 'start', file: binFile, patch: patch, extras: extraFiles });
+    } else runHere();
+
+    /* without a worker (some browsers, for a page opened from a folder): the same work on the page itself */
+    function runHere() {
+      const go = async () => {
+        const extras = []; for (const f of extraFiles) extras.push(new Uint8Array(await f.arrayBuffer()));
+        const src = { size: binFile.size, read: async (o, n) => new Uint8Array(await binFile.slice(o, o + n).arrayBuffer()) };
+        const inflateRaw = async (u8) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+        const s = { open: async (n, z, c) => { await sink.open(n, z, c); return { write: (u8) => sink.write(u8), close: () => sink.close() }; } };
+        let last = 0;
+        const prog = (f, t) => { progress(f, t); const now = Date.now(); if (now - last > 100) { last = now; return new Promise((r) => setTimeout(r)); } };
+        StriderPatch.run(patch, src, extras, inflateRaw, s, log, prog).then((r) => done(r.files), (e) => finish(false, 'Error: ' + e.message));
+      };
+      const need = ['stfm_tables.js', 'stfm.js', 'stsrc.js', 'stmus.js', 'stbank.js', 'stmovie.js', 'stcine.js', 'stpatch.js']; const load = (k) => { if (k === need.length) { go(); return; } const sc = document.createElement('script'); sc.src = need[k]; sc.onload = () => load(k + 1); sc.onerror = () => finish(false, 'Error: ' + need[k] + ' is missing next to this page.'); document.head.appendChild(sc); }; if (window.StriderPatch) go(); else load(0);
+    }
+  });
+})();
+</script>
+</body>
+</html>
