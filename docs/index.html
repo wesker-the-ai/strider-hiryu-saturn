@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strider Hiryu for Sega Saturn: patcher (v1.0)</title>
+<title>Strider Hiryu for Sega Saturn: patcher (v1.0.1)</title>
 <style>
   :root { --bg:#101218; --panel:#181b24; --line:#2a2f3d; --ink:#e8eaf0; --muted:#9aa1b2; --accent:#ffb02e; --ok:#5fd38a; --bad:#ff6b6b; }
   * { box-sizing: border-box; }
@@ -40,7 +40,7 @@
 <body>
 <main>
   <h1>Strider Hiryu <span>for Sega Saturn</span></h1>
-  <p class="sub">Patcher for version 1.0. It builds the Saturn disc from your own PlayStation disc image, right here in your browser: nothing is uploaded anywhere.</p>
+  <p class="sub">Patcher for version 1.0.1. It builds the Saturn disc from your own PlayStation disc image, right here in your browser: nothing is uploaded anywhere.</p>
 
   <div class="card">
     <div class="step">
@@ -65,7 +65,7 @@
       <div class="num">!</div>
       <div class="body">
         <div class="title">The patch file</div>
-        <div class="hint">The page could not load <code>strider-hiryu-saturn-v1.0.patch</code> by itself (this happens when the page is opened from a folder on your computer). Please choose it: it is next to this page.</div>
+        <div class="hint">The page could not load <code>strider-hiryu-saturn-v1.0.1.patch</code> by itself (this happens when the page is opened from a folder on your computer). Please choose it: it is next to this page.</div>
         <label class="filebtn" for="patch">Choose the .patch file</label><input type="file" id="patch" accept=".patch">
         <div class="status" id="patchStatus"></div>
       </div>
@@ -74,9 +74,9 @@
       <div class="num">2</div>
       <div class="body">
         <div class="title">Where to save the Saturn disc</div>
-        <div id="outFS" class="hint" style="display:none">Choose a folder: the patcher makes a folder "Strider (v1.0)" in it, with the disc's files (100 to 150 MB).
+        <div id="outFS" class="hint" style="display:none">Choose a folder: the patcher makes a folder "Strider (v1.0.1)" in it, with the disc's files (100 to 150 MB).
           <br><button id="dirBtn">Choose a folder</button><div class="status" id="dirStatus"></div></div>
-        <div id="outDL" class="hint" style="display:none">Your browser will download one file, <code>Strider (v1.0).zip</code> (100 to 150 MB, not compressed): extract it to get the disc's folder.
+        <div id="outDL" class="hint" style="display:none">Your browser will download one file, <code>Strider (v1.0.1).zip</code> (100 to 150 MB, not compressed): extract it to get the disc's folder.
           Chrome or Edge can write the folder straight onto your disk instead.</div>
       </div>
     </div>
@@ -95,7 +95,7 @@
 
   <h2>What you get</h2>
   <div class="card">
-    <code>Strider (v1.0).cue</code> and <code>Strider (v1.0) (Track 01).bin</code> onwards, laid out as Redump does:
+    <code>Strider (v1.0.1).cue</code> and <code>Strider (v1.0.1) (Track 01).bin</code> onwards, laid out as Redump does:
     the data track and the audio tracks (the game's voices and, with the extra files, the cinematics' music), ready to burn as a CD or to use with an optical drive emulator or an emulator.
     <ul>
       <li><b>PlayStation disc alone:</b> the game as it is on the PlayStation.</li>
@@ -120,7 +120,7 @@
 
 <script>
 (function () {
-  const PATCH = 'strider-hiryu-saturn-v1.0.patch';
+  const PATCH = 'strider-hiryu-saturn-v1.0.1.patch';
   const $ = (id) => document.getElementById(id);
   let patch = null, binFile = null, dir = null, busy = false, extraFiles = [];
   const hasFS = typeof window.showDirectoryPicker === 'function';
@@ -153,9 +153,9 @@
     ready();
   });
 
-  /* where the files go: a folder "Captain Commando (v1.0)" inside the chosen one (File System Access), or one ZIP download
+  /* where the files go: a folder "Strider (v1.0.1)" inside the chosen one (File System Access), or one ZIP download
      with that folder in it (stored, no compression: the sizes and CRC-32s are known before the data, from the patch) */
-  const FOLDER = 'Strider (v1.0)';
+  const FOLDER = 'Strider (v1.0.1)';
   function makeSink() {
     let cur = null, sub = null;
     const zip = { blobs: [], cd: [], off: 0, n: 0, parts: null, entry: null };
@@ -210,8 +210,8 @@
     const sink = makeSink();
     const done = async (files) => {
       try { await sink.finish(); } catch (e) { finish(false, 'Error: ' + e.message); return; }
-      finish(true, dir ? 'Done: the disc is in the folder "' + FOLDER + '" inside ' + dir.name + '. Use "Strider (v1.0).cue".'
-                       : 'Done: your browser is saving "' + FOLDER + '.zip". Extract it, then use "Captain Commando (v1.0).cue".');
+      finish(true, dir ? 'Done: the disc is in the folder "' + FOLDER + '" inside ' + dir.name + '. Use "Strider (v1.0.1).cue".'
+                       : 'Done: your browser is saving "' + FOLDER + '.zip". Extract it, then use "Strider (v1.0.1).cue".');
     };
     let w = null;
     try { w = new Worker('worker.js'); } catch (e) { w = null; }
