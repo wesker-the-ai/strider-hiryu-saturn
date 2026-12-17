@@ -1,7 +1,7 @@
 # Strider Hiryu for Sega Saturn
 
 An unofficial port of **Strider** (Capcom, 1989) to the Sega Saturn, made from the PlayStation release
-that comes with *Strider 2* / *Strider Hiryu 2* (the disc **Strider (USA)**, SLUS-01142). Version 1.0.1.
+that comes with *Strider 2* / *Strider Hiryu 2* (the disc **Strider (USA)**, SLUS-01142). Version 1.0.2.
 
 Nothing of the game is distributed here. The repository holds a **web patcher**: it builds the Saturn disc
 from your own PlayStation disc image, in your browser, and nothing is uploaded anywhere.
@@ -42,11 +42,11 @@ replaces it; the "Sound Remix" music of the PlayStation version is never touched
 3. Choose where to save and press **Build**. It takes from half a minute to about two minutes, and every
    file is checked against its expected CRC-32 when it is done.
 
-The result is laid out as Redump does: `Strider (v1.0.1).cue` with `Strider (v1.0.1) (Track 01).bin`
+The result is laid out as Redump does: `Strider (v1.0.2).cue` with `Strider (v1.0.2) (Track 01).bin`
 (MODE1/2352) and the audio tracks. Burn it as a CD, or use it with an optical drive emulator or an emulator.
 
 The patcher also runs from a copy of the `docs` folder on your computer: open `index.html` and, if it
-asks for it, choose `strider-hiryu-saturn-v1.0.1.patch`, which is next to it.
+asks for it, choose `strider-hiryu-saturn-v1.0.2.patch`, which is next to it.
 
 ## Controls
 
@@ -63,11 +63,15 @@ PlayStation's vibration option is replaced by **ATTACK VOICE ON/OFF**.
 
 ## Known issues
 
+- **SAROO**: not confirmed yet. It has been reported to run slowly, with black frames; see issue #1.
 - In the busiest scenes some sprites flicker or the screen flashes black for a moment.
 - A few instruments of the arcade and X68000 music are not as close to the original chip as the rest.
 
 ## Changes
 
+- **1.0.2**: SAROO with the official firmware: the game no longer stops at start-up with `ERROR 8787` (it set the
+  cartridge bus to Sega's timing, which that firmware's memory cannot follow; on a SAROO the timing is now left as
+  the firmware set it). Holding **Z** while the game starts shows a memory timing screen, for reports.
 - **1.0.1**: starts on SAROO (1.0 stopped with `ERROR 11BC`, "CD init failed"); the patcher's last message named
   the wrong `.cue` file in browsers that download a ZIP.
 - **1.0**: first release.
