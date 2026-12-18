@@ -1,7 +1,7 @@
 # Strider Hiryu for Sega Saturn
 
 An unofficial port of **Strider** (Capcom, 1989) to the Sega Saturn, made from the PlayStation release
-that comes with *Strider 2* / *Strider Hiryu 2* (the disc **Strider (USA)**, SLUS-01142). Version 1.0.3.
+that comes with *Strider 2* / *Strider Hiryu 2* (the disc **Strider (USA)**, SLUS-01142). Version 1.0.4.
 
 Nothing of the game is distributed here. The repository holds a **web patcher**: it builds the Saturn disc
 from your own PlayStation disc image, in your browser, and nothing is uploaded anywhere.
@@ -42,11 +42,11 @@ replaces it; the "Sound Remix" music of the PlayStation version is never touched
 3. Choose where to save and press **Build**. It takes from half a minute to about two minutes, and every
    file is checked against its expected CRC-32 when it is done.
 
-The result is laid out as Redump does: `Strider (v1.0.3).cue` with `Strider (v1.0.3) (Track 01).bin`
+The result is laid out as Redump does: `Strider (v1.0.4).cue` with `Strider (v1.0.4) (Track 01).bin`
 (MODE1/2352) and the audio tracks. Burn it as a CD, or use it with an optical drive emulator or an emulator.
 
 The patcher also runs from a copy of the `docs` folder on your computer: open `index.html` and, if it
-asks for it, choose `strider-hiryu-saturn-v1.0.3.patch`, which is next to it.
+asks for it, choose `strider-hiryu-saturn-v1.0.4.patch`, which is next to it.
 
 ## Controls
 
@@ -69,6 +69,8 @@ PlayStation's vibration option is replaced by **ATTACK VOICE ON/OFF**.
 
 ## Changes
 
+- **1.0.4**: no change to the game. The memory timing screen (**Z** held at start-up) also times the second CPU and
+  both CPUs together, and on a SAROO holding **Y** at start-up tries the bus timing of the official firmware.
 - **1.0.3**: no change to the game. **L+R** switches a frame meter on and off (frames per second and where the
   time goes), for the reports of slow play on SAROO.
 - **1.0.2**: SAROO with the official firmware: the game no longer stops at start-up with `ERROR 8787` (it set the
